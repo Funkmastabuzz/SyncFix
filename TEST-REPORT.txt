@@ -1,0 +1,36 @@
+SYNCFIX 0.2 — COMMUNITY BETA REPORT
+===================================
+Copy and fill only the fields you are comfortable sharing.
+
+Operating system/version:
+Computer CPU (Apple Silicon M-series / Intel Mac / Windows x64):
+Live exact version (including beta build if applicable):
+Max exact version:
+Audio buffer size and sample rate:
+Hosted effect / version / format:
+Upstream latency device(s):
+Reported upstream latency (samples and ms):
+SyncFix Detected ms / Auto on or off / manual trim:
+Hosted effect's queried latency (samples):
+BPM and rhythmic division:
+Delay Compensation enabled?:
+Reduced Latency When Monitoring disabled?:
+Load/editor opens?: Yes / No
+Audio passes?: Yes / No
+Timing test method: playback / recording / export
+Time offset A vs B (Apply offset OFF; early negative, late positive):
+Time offset A vs C (Apply offset ON; early negative, late positive):
+Typical and worst variation across cycles:
+Additional BPM/rate/latency tests:
+Does restarting playback stay aligned?:
+Loop/seek behavior:
+Save/reopen behavior:
+Export behavior:
+Other notes:
+Crash/error reproducible? What exact steps?:
+Max console error(s):
+Optional cropped screenshot showing reference and compensated waveform:
+Verdict: improved / unchanged / worse / inconclusive / failed to load
+
+Do not send project files, authorization details or personally
+identifying information. Screenshots can be anonymized.

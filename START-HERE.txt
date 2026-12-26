@@ -1,0 +1,74 @@
+FUNKMASTABUZZ SYNCFIX 0.2 — COMMUNITY BETA
+==========================================
+A Max for Live timing utility for compatible transport-synchronised
+third-party effects. Developed by Funkmastabuzz with AI-assisted coding.
+Independent project; not affiliated with Ableton or Cableguys.
+
+WHAT WE ARE TESTING
+------------------
+Ableton's documentation describes a limitation affecting effects which
+sync to song position when placed after latency-inducing devices.
+
+SyncFix hosts a compatible stereo effect within a Max for Live device
+and feeds it a transport position offset by the preceding local plug-in
+latency (plus optional manual trim). It is not a replacement for Live's
+track delay compensation and cannot repair arbitrary native devices.
+
+Initial Windows x64 / Live 13 beta tests by the author were promising
+with Cableguys VolumeShaper and Polyverse Gatekeeper. Those results are
+subjective, not independent or sample-accurate measurements. We want
+to reproduce them on Windows and test whether the same unchanged AMXD
+works on Apple Silicon and Intel Macs. No Mac support is claimed yet.
+Live 12 and other Live/Max versions are also unverified.
+
+This beta deliberately excludes the separate experimental SyncFix Phase
+companion. No third-party plugins or proprietary vendor code are supplied.
+
+INSTALL
+-------
+1. Extract the ZIP. Keep the AMXD and its JS dependency together in
+   your Ableton User Library. A Max for Live license is required.
+2. Open a fresh, disposable Live Set, not a production project.
+3. Turn headphones/monitoring down and stop playback before loading or
+   editing plugins. If you're testing a Mac, ensure a native compatible
+   stereo VST3 effect is installed and authorized (no AU-only effects).
+4. Put an effect with substantial reported processing latency on an
+   audio track. Drop SyncFix AFTER it.
+5. Press Load VST and choose the installed effect. Open editor and set
+   its host/timeline-synced rhythm. Start with an effect reporting no
+   processing latency of its own; press Query to check.
+6. Turn Process effect on, Auto on, Apply offset on. Confirm the local
+   detected latency. If the auto reading is unavailable, use manual.
+7. See TEST-PROCEDURE.txt before drawing conclusions. Do not attach this
+   beta to an important project. Back up original plug-in presets.
+
+On load, the Max console should display:
+[Funkmastabuzz SyncFix 0.2] Clock script READY; starting transport polling.
+If there is no READY, stop and report the exact error. Keep the loose JS
+next to the AMXD for editing/fallback; the JS is also embedded.
+The AMXD container is structurally verified; Max's own Freeze operation
+on the packaged device has not been independently verified.
+
+IMPORTANT LIMITATIONS
+---------------------
+- Secondary hosted stereo effect, not an effect inserted after SyncFix.
+- Local immediate chain latency only. Racks, sends, returns, groups,
+  sidechains and custom routing are not fully accounted for.
+- 2-in/2-out VST effects only; no MIDI routing or auxiliary sidechains.
+- Not sample-accurate verified; scheduler-based clock offset. Export,
+  multi-instance, device-state recall, looping, seek and automation need
+  further testing. Some VSTs might not respond to the offset clock.
+- The wrapper reports zero additional latency to Live; an internally
+  hosted effect with nonzero latency may cause incorrect audio PDC.
+- Experimental build. Stop and remove the device if Live crashes,
+  behaves unexpectedly or outputs unwanted sound.
+- This kit contains the unchanged Windows-tested v0.2 patch, not a
+  newly built or Mac-tested version.
+
+Please send only voluntary test details and cropped screenshots;
+do not include license keys, personal information or private projects.
+A report form is supplied in TEST-REPORT.txt.
+
+More about the documented transport-timing limitation:
+https://help.ableton.com/hc/en-us/articles/209072409-Delay-Compensation-FAQ
+Author website: https://www.funkmastabuzz.com

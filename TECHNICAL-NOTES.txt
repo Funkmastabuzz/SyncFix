@@ -1,0 +1,160 @@
+FUNKMASTABUZZ SYNCFIX 0.2 — EXPERIMENTAL TEST BUILD
+==================================================
+Target: Ableton Live 13 beta / Windows x64 / Max for Live (Max 9).
+
+This is an independently written prototype. It hosts a third-party stereo
+VST3/VST effect inside Max for Live and attempts to feed the effect a separate,
+offset transport. It is NOT a global fix for existing Live-chain devices,
+a verified universal PDC solution, or a modified Cableguys device.
+
+INSTALLATION
+------------
+0. Remove the v0.1 device from the test track before loading v0.2.
+   Do not overwrite the old device in a production project. The new script
+   has a unique filename to avoid loading stale versions.
+1. Extract the whole ZIP (do not open an AMXD from inside the archive).
+2. The AMXD now includes its own JavaScript dependency in its internal
+   resource directory. For a fallback/source-editing copy, keep the AMXD
+   and the accompanying funkmastabuzz_syncfix_v02.js into one
+   folder inside your Ableton User Library, e.g. Presets/Audio Effects/
+   Max Audio Effect/Funkmastabuzz SyncFix/.
+3. Drag "Funkmastabuzz SyncFix 0.2.amxd" onto an audio track, AFTER the
+   effect(s) whose processing latency you want to compensate.
+4. Open the Max Console. The expected startup messages are:
+     [Funkmastabuzz SyncFix 0.2] Clock script loaded.
+     [Funkmastabuzz SyncFix 0.2] Clock script READY; starting transport polling.
+   The second message is the important one. Polling is gated by a readiness
+   handshake so a missing script cannot generate a continuous stream of
+   transport-message errors. If you see no READY, send the first errors
+   from the console. If Max reports the JS file missing, open Max File
+   Preferences, add the extracted folder to Max's search path, and reload.
+   Keep AMXD and its loose JS source together for fallback.
+   This container's embedded-resource directory is validated offline,
+   not confirmed by Max's own Freeze operation.
+5. With transport stopped, press Load VST, select an installed 64-bit
+   VST3 stereo audio effect, then press Open editor to configure it.
+   Press Query to read the hosted effect's own reported latency.
+   Start with an effect that reports 0 samples of processing latency.
+6. Turn Process effect ON to route audio through the hosted effect.
+   OFF gives a direct dry stereo path. Turn monitoring/listening levels
+   down initially and test in a disposable copy of a Live Set.
+
+If the experimental AMXD container does not load, use the included
+.maxpat source: insert Live's blank Max Audio Effect, open its Max editor;
+open the source .maxpat in Max and copy its objects and connections into
+the blank device (replace the original audio I/O). Set Open in Presentation
+and device width 640 in the Patcher Inspector; save as a new .amxd.
+The Max runtime is required to save/freeze a final distributable device.
+If Max reports an error, send the exact console text and your Live/Max version.
+
+WHAT THE CONTROLS MEAN
+----------------------
+Auto              Includes sum of latency_in_ms for devices preceding this
+                  instance in its immediate parent chain. Rescans every 1s.
+Detected ms       That local estimate, NOT total project latency. -1 means
+                  the API did not provide a valid estimate.
+Manual / Trim     With Auto ON: adds a signed adjustment in milliseconds.
+                  With Auto OFF: enter the total desired upstream delay.
+                  Positive = delay the clock position; negative = advance it.
+Apply offset      Enables the shift. OFF gives a zero-shift local transport
+                  for A/B comparison (not the identical native VST host).
+Clock shift ms    Signed correction passed to clock; e.g. input 100 ms gives
+                  -100 ms of musical playhead shift.
+BPM               Tempo read from Max's Live-synchronised transport.
+Drift ms          Difference between the target and independently running
+                  local transport BEFORE a possible resync; not measured audio
+                  error or proof of plugin timing.
+Resync clock      Forces the next local-clock re-anchor.
+Process effect    Routes through vst~ instead of dry path.
+Query             Asks vst~ get -10 for the hosted plugin's initial delay
+                  in samples. A value of -1 is unknown: check the plugin.
+Unload            Dry path first, then unloads hosted effect.
+
+REPRODUCIBLE FIRST TEST (LIVE 13 BETA)
+-------------------------------------
+A. In a NEW set, turn Delay Compensation on and Reduced Latency When
+   Monitoring off. Leave monitor on Auto/Off, no track delay, no sends or
+   groups, choose constant 174 BPM (or 120 BPM). Use one long steady audio
+   tone or a sustained bass clip that you own. Start at a bar after bar 1.
+B. Duplicate the track. On the first, use a normal zero-latency third-party
+   volume shaper or rhythmic gate in timeline-sync mode. Make it duck on
+   every beat. This is the timing reference.
+C. On the second, use a plugin with a fixed, substantial reported latency
+   (linear-phase EQ or a limiter with lookahead, no audible EQ/gain change).
+   Hover its title bar and note the latency in ms. Add SyncFix immediately
+   after it. Load a fresh instance of the same volume shaper with exactly
+   the same settings INSIDE SyncFix. Do not also put that effect after
+   SyncFix in Live; that would still use Live's uncorrected clock.
+D. Press Query; use an effect reporting zero samples to isolate the clock.
+   Enable Process effect. Make sure Cableguys PDC AutoFix is not present
+   if testing a Cableguys effect, to avoid two corrections.
+E. Check that Detected ms matches the preceding device's report.
+   If not, turn Auto OFF and enter the observed latency manually.
+F. Record or resample the two tracks to compare the ducking minima
+   at a constant tempo. First record Apply offset OFF, then ON.
+   At 174 BPM, a 100 ms upstream delay is 0.29 quarter notes.
+   The ON case should align more closely with the reference if the
+   hosted effect respects the supplied clock. Use the recorded waveform,
+   not the visual drift readout, as the timing test.
+G. Repeat at another BPM, restart, a loop point, and a different buffer
+   size. If correction is wrong or moves in the wrong direction, test
+   Auto OFF and manually compare +latency, -latency and zero. Record
+   screenshots/waveforms, note the effect/version and Max console errors.
+
+LIMITATIONS — READ BEFORE USING IN A PROJECT
+--------------------------------------------
+* Cannot change the clock Live sends to effects already loaded outside this
+  wrapper, nor correct native Ableton devices globally.
+* The path calculation only covers the immediate chain and does not
+  recursively calculate rack branch, group/return, sends, external input,
+  sidechain, negative track delay, or custom routing compensation.
+  Earlier racks use their reported aggregate latency if available.
+  Manual offset is required where the local estimate is wrong.
+* Stereo 2-in/2-out effects only; no instruments, MIDI-trigger forwarding,
+  additional sidechain/auxiliary inputs or multichannel routing.
+* Some effects may ignore the named transport, require richer VST host
+  context, or fail authorization/loading under Max's plugin host.
+* This build uses a Max scheduler clock (12 ms polling, free-running
+  between corrections); it is NOT verified sample-accurate. Clock jumps
+  and loop/seek, automated tempo, first-song-beat, and render/export
+  behavior remain experimental. Negative corrected PPQ is held at zero.
+* The wrapper declares zero additional latency. Its queried hosted latency
+  is informational, not dynamically reported to Live. For non-zero-latency
+  effects, actual output PDC is not correctly guaranteed. Max can set
+  Defined Latency manually in the Patcher Inspector, in samples, but
+  this prototype does not change it dynamically; keep Process on if
+  experimenting with a nonzero defined latency. Do NOT assume full track
+  alignment. Start with zero-latency hosted effects.
+* VST parameter exposure, preset/state save/restore and multi-instance
+  isolation still need to be verified in Live. Keep original device
+  presets and use a throwaway set.
+* No Ableton or Max runtime was available to load this build here.
+  The Max patch JSON and AMXD framing were structurally validated and
+  the JS math was tested using a mocked Live API. No audio/DSP timing
+  or click-free operation has been verified in the real app.
+
+PACKAGE
+-------
+Funkmastabuzz SyncFix 0.2.amxd    experimental device container with embedded JS
+Funkmastabuzz SyncFix 0.2.maxpat  editable Max source / fallback
+funkmastabuzz_syncfix_v02.js           original clock and local scan logic
+build_syncfix.py                  generator for original patch
+test_syncfix.js                   offline logic and readiness tests (node)
+
+TECHNICAL REFERENCES
+--------------------
+Ableton PDC FAQ:
+https://help.ableton.com/hc/en-us/articles/209072409-Delay-Compensation-FAQ
+Max VST host and independent transport:
+https://docs.cycling74.com/reference/vst~/
+https://docs.cycling74.com/reference/transport/
+Live device latency:
+https://docs.cycling74.com/apiref/lom/device/
+Max effect device defined latency:
+https://docs.cycling74.com/userguide/m4l/live_audiodevices/
+Community AMXD framing notes:
+https://github.com/shakfu/py2max/blob/main/docs/notes/amxd.md
+
+The uploaded Cableguys device was inspected as data only. It contains
+a compiled vendor external and shared-memory-related symbols; its code,
+graphics, binary data and vendor protocol are not included or used here.

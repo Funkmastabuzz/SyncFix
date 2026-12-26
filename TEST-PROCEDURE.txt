@@ -1,0 +1,65 @@
+SYNCFIX COMMUNITY BETA — REPRODUCIBLE TEST
+=========================================
+
+Goal: compare the rhythmic effect's actual output against a no-latency
+reference, then test the effect with the same latency both before and
+after SyncFix is enabled. Do not rely solely on plugin GUI animation.
+
+SETUP
+-----
+Use a disposable test set. Set BPM to 120 or 174, 4/4, no tempo changes.
+Turn Delay Compensation on; Reduced Latency When Monitoring off. Set
+track delays to zero, monitoring Off/Auto, no groups or returns.
+The supplied 25-second stereo tone is a generated calibration signal,
+not music. Import it, disable Warp, leave its playback speed unchanged,
+set clip start on a bar and start playback from a later bar. Keep output
+levels low.
+
+Create three simple audio configurations, with the same source and
+matching plugin presets:
+A. Calibration tone -> normal zero-latency VST effect (no preceding
+   latency-generating plugin).
+B. Calibration tone -> latency-generating plugin -> SyncFix hosting
+   that same effect, with Process on and Apply offset OFF.
+C. Same setup as B but Apply offset ON. Copy the settings exactly.
+
+Use a periodic tempo-synced gate/shaper with clear beat-aligned edges,
+quarter note (1/4) initially; no MIDI-trigger or free Hz mode. Use a
+high-latency processor whose gain/EQ remains unchanged. Hover its title
+bar in Live to read its reported latency, in ms and samples. Remove the
+device entirely if verifying a zero-latency setup; bypass may retain
+reported latency. Disable any other PDC timing workaround.
+Ensure the hosted effect in B/C reports zero samples of its own delay.
+
+CAPTURE
+-------
+Record or export each configuration from the same arrangement position,
+including the same bar range (e.g. bars 3–7). If resampling, confirm the
+routing used for capture is identical. If exporting, use identical
+sample rate, render start and length, and turn Normalize off. Offline
+export compatibility is itself unverified: report whether results are
+from playback, recording or export.
+
+Compare the recorded waveforms zoomed against the beat grid: locate a
+rising or falling modulation edge on each, and note the time difference
+between A vs B and A vs C (signed ms; early negative, late positive).
+Repeat over several cycles and report typical and worst offset.
+Record differences in ms, not just "sounds better". If the waveform is
+unclear, choose a square-like gate shape and moderate envelope depth.
+
+TEST SEQUENCE (STOP PLAYBACK BEFORE EDITING)
+-------------------------------------------
+1. Confirm load, editor opens and audio passes; record OS, CPU,
+   Live version, Max version, plugin format/version and latency.
+2. Run A/B/C at 120 BPM, 1/4.
+3. Repeat with different upstream latency and the same rate.
+4. Repeat at 174 BPM, 1/2 and 1/8.
+5. If stable, test start/stop, looping and restart; record any drift.
+6. Try render/export and save/reopen in a disposable set.
+7. Optional: try a different compatible zero-latency stereo VST effect.
+8. If it crashes, STOP testing that configuration and send the
+   exact reproduction details/Max console lines. Try the same chain
+   without SyncFix only if you are comfortable doing so.
+
+When recording export or screenshots, remove personal data first.
+The Drift ms display is a clock estimate, NOT measured audio timing.
